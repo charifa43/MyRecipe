@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : menu_admin.xml
+  Description : Menu d'options de la page d'administration
+  Responsable :
+    - MOUISSI Charifa
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_logout"
+        android:title="@string/menu_logout"
+        app:showAsAction="never" />
+</menu>

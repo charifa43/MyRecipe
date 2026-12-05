@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : ic_launcher.xml
+  Description : Icône de l'application
+  Responsable :
+    - EL MEHDI Aya
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#C2571A"
+        android:pathData="M0,0h96v96h-96z" />
+    <path
+        android:fillColor="#FFF8F0"
+        android:pathData="M18,46h60c0,18 -12,30 -30,30S18,64 18,46z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,38c-4,-6 4,-8 0,-14M48,38c-4,-6 4,-8 0,-14M60,38c-4,-6 4,-8 0,-14"
+        android:strokeColor="#FFF8F0"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>

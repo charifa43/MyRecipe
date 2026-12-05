@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : bg_avatar.xml
+  Description : Forme (shape) : cercle de fond de l'avatar
+  Responsable :
+    - EL MEHDI Aya
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#FBE3D3" />
+</shape>

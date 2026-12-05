@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : colors.xml
+  Description : Couleurs centralisées de l'application
+  Responsable :
+    - EL MEHDI Aya
+-->
+<resources>
+    <color name="primary">#C2571A</color>
+    <color name="primary_dark">#8E3F10</color>
+    <color name="accent">#2E7D32</color>
+    <color name="background">#FFF8F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#2B2B2B</color>
+    <color name="text_secondary">#6B6B6B</color>
+    <color name="border">#E0D5C8</color>
+    <color name="danger">#C62828</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

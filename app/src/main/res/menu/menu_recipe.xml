@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : menu_recipe.xml
+  Description : PopupMenu des actions sur une recette
+  Responsable :
+    - MISKY Yahya
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_edit"
+        android:title="@string/menu_edit" />
+    <item
+        android:id="@+id/action_delete"
+        android:title="@string/menu_delete" />
+    <item
+        android:id="@+id/action_share"
+        android:title="@string/menu_share" />
+</menu>

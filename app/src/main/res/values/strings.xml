@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : strings.xml
+  Description : Textes centralisés de l'application
+  Responsable :
+    - EL MEHDI Aya
+-->
+<resources>
+    <string name="app_name">MyRecipe</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+    <string name="cancel">Annuler</string>
+    <string name="delete">Supprimer</string>
+
+    <!-- Connexion / inscription -->
+    <string name="login_title">Bienvenue sur MyRecipe</string>
+    <string name="login_subtitle">Partagez et découvrez des recettes</string>
+    <string name="hint_email">Adresse e-mail</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="hint_name">Nom complet</string>
+    <string name="hint_confirm">Confirmer le mot de passe</string>
+    <string name="label_role">Je me connecte en tant que</string>
+    <string name="role_user">Utilisateur</string>
+    <string name="role_admin">Administrateur</string>
+    <string name="remember_me">Se souvenir de moi</string>
+    <string name="btn_login">Connexion</string>
+    <string name="link_register">Pas encore de compte ? S\'inscrire</string>
+    <string name="title_register">Inscription</string>
+    <string name="label_level">Niveau en cuisine</string>
+    <string name="accept_terms">J\'accepte les conditions d\'utilisation</string>
+    <string name="btn_create_account">Créer mon compte</string>
+    <string name="error_email">Adresse e-mail invalide</string>
+    <string name="error_password">Mot de passe : 4 caractères minimum</string>
+    <string name="error_name">Le nom est obligatoire</string>
+    <string name="error_confirm">Les mots de passe sont différents</string>
+    <string name="error_terms">Vous devez accepter les conditions</string>
+    <string name="msg_account_created">Compte créé. Vous pouvez vous connecter.</string>
+    <string name="msg_email_prefilled">Adresse e-mail pré-remplie</string>
+
+    <!-- Accueil -->
+    <string name="hello_user">Bonjour, %1$s</string>
+    <string name="hint_search">Rechercher une recette</string>
+    <string name="btn_search">Chercher</string>
+    <string name="btn_sort">Trier</string>
+    <string name="btn_add_recipe">Ajouter une recette</string>
+    <string name="all_categories">Toutes les catégories</string>
+    <string name="empty_recipes">Aucune recette trouvée</string>
+    <string name="menu_add">Ajouter</string>
+    <string name="menu_favorites">Mes favoris</string>
+    <string name="menu_profile">Mon profil</string>
+    <string name="menu_admin">Administration</string>
+    <string name="menu_logout">Déconnexion</string>
+    <string name="sort_title">Par titre</string>
+    <string name="sort_time">Par temps de préparation</string>
+    <string name="sort_none">Sans tri</string>
+    <string name="dialog_logout_title">Déconnexion</string>
+    <string name="dialog_logout_message">Voulez-vous vraiment vous déconnecter ?</string>
+
+    <!-- Formulaire de recette -->
+    <string name="title_add_recipe">Nouvelle recette</string>
+    <string name="title_edit_recipe">Modifier la recette</string>
+    <string name="photo_placeholder">Photo de la recette</string>
+    <string name="hint_title">Titre de la recette</string>
+    <string name="hint_description">Description courte</string>
+    <string name="hint_ingredients">Ingrédients (un par ligne)</string>
+    <string name="hint_instructions">Étapes de préparation (une par ligne)</string>
+    <string name="hint_time">Minutes</string>
+    <string name="label_category">Catégorie</string>
+    <string name="label_time">Temps</string>
+    <string name="label_difficulty">Difficulté</string>
+    <string name="label_planning">Planifier la préparation</string>
+    <string name="diff_easy">Facile</string>
+    <string name="diff_medium">Moyen</string>
+    <string name="diff_hard">Difficile</string>
+    <string name="btn_pick_date">Choisir une date</string>
+    <string name="btn_pick_hour">Choisir une heure</string>
+    <string name="no_date">Aucune date sélectionnée</string>
+    <string name="no_hour">Aucune heure sélectionnée</string>
+    <string name="public_recipe">Recette publique</string>
+    <string name="btn_publish">Publier</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="error_title">Le titre est obligatoire</string>
+    <string name="error_ingredients">Ajoutez au moins un ingrédient</string>
+    <string name="error_instructions">Ajoutez les étapes de préparation</string>
+    <string name="error_time">Temps de préparation invalide</string>
+    <string name="error_category">Choisissez une catégorie</string>
+    <string name="msg_recipe_published">Recette publiée</string>
+    <string name="msg_recipe_updated">Recette modifiée</string>
+
+    <!-- Détails -->
+    <string name="label_author">Auteur</string>
+    <string name="section_description">Description</string>
+    <string name="section_ingredients">Ingrédients</string>
+    <string name="section_instructions">Préparation</string>
+    <string name="minutes_format">%1$d min</string>
+    <string name="dates_format">Date : %1$s  •  Rappel : %2$s</string>
+    <string name="btn_listen">Écouter la recette</string>
+    <string name="btn_stop_audio">Arrêter l\'audio</string>
+    <string name="btn_add_favorite">Ajouter aux favoris</string>
+    <string name="btn_remove_favorite">Retirer des favoris</string>
+    <string name="btn_more_actions">Plus d\'actions</string>
+    <string name="menu_edit">Modifier</string>
+    <string name="menu_delete">Supprimer</string>
+    <string name="menu_share">Partager</string>
+    <string name="share_title">Partager la recette</string>
+    <string name="dialog_delete_title">Confirmation</string>
+    <string name="dialog_delete_message">Supprimer cette recette ?</string>
+    <string name="msg_recipe_deleted">Recette supprimée</string>
+    <string name="msg_recipe_not_found">Recette introuvable</string>
+    <string name="msg_tts_unavailable">Voix française indisponible. Installez les données vocales dans les paramètres du téléphone.</string>
+
+    <!-- Profil / favoris -->
+    <string name="title_profile">Mon profil</string>
+    <string name="stats_format">%1$d recette(s) publiée(s)  •  %2$d favori(s)</string>
+    <string name="switch_reminder">Rappels de préparation</string>
+    <string name="msg_reminder_on">Rappels activés</string>
+    <string name="msg_reminder_off">Rappels désactivés</string>
+    <string name="section_my_recipes">Mes recettes</string>
+    <string name="btn_my_favorites">Mes favoris</string>
+    <string name="btn_logout">Déconnexion</string>
+    <string name="title_favorites">Mes favoris</string>
+    <string name="favorites_hint">Cochez des recettes pour les retirer. Appui long : voir les détails.</string>
+    <string name="empty_favorites">Aucun favori pour le moment</string>
+    <string name="btn_remove_selection">Retirer la sélection</string>
+    <string name="msg_nothing_selected">Aucune recette cochée</string>
+    <string name="msg_favorites_removed">Favoris mis à jour</string>
+
+    <!-- Administration -->
+    <string name="title_admin">Administration</string>
+    <string name="admin_hint">Touchez un élément pour le gérer.</string>
+    <string name="hint_new_user">Nouvel utilisateur</string>
+    <string name="error_user_empty">Nom d\'utilisateur obligatoire</string>
+    <string name="error_user_exists">Cet utilisateur existe déjà</string>
+    <string name="msg_user_added">Utilisateur ajouté</string>
+    <string name="msg_category_renamed">Catégorie modifiée</string>
+    <string name="hint_new_category">Nouvelle catégorie</string>
+    <string name="btn_add">Ajouter</string>
+    <string name="error_category_name">Nom de catégorie obligatoire</string>
+    <string name="error_category_exists">Cette catégorie existe déjà</string>
+    <string name="msg_category_added">Catégorie ajoutée</string>
+    <string name="msg_admin_only">Accès réservé à l\'administrateur</string>
+    <string name="msg_cannot_delete_user">Cet utilisateur ne peut pas être supprimé</string>
+    <string name="dialog_admin_delete_message">Supprimer « %1$s » ?</string>
+    <string name="msg_deleted">Élément supprimé</string>
+    <!-- Mode visiteur et images -->
+    <string name="btn_visitor">Continuer en tant que visiteur</string>
+    <string name="hello_visitor">Bonjour, visiteur</string>
+    <string name="menu_login">Se connecter</string>
+    <string name="dialog_login_title">Connexion requise</string>
+    <string name="dialog_login_message">Connectez-vous ou créez un compte pour utiliser cette fonction.</string>
+    <string name="btn_go_login">Se connecter</string>
+    <string name="btn_pick_image">Choisir une image</string>
+</resources>

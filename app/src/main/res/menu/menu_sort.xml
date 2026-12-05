@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : menu_sort.xml
+  Description : PopupMenu de tri de la liste des recettes
+  Responsable :
+    - MOUISSI Charifa
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/sort_title"
+        android:title="@string/sort_title" />
+    <item
+        android:id="@+id/sort_time"
+        android:title="@string/sort_time" />
+    <item
+        android:id="@+id/sort_none"
+        android:title="@string/sort_none" />
+</menu>

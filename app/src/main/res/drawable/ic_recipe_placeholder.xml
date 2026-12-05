@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : ic_recipe_placeholder.xml
+  Description : Image vectorielle : bol de cuisine (remplace la photo)
+  Responsable :
+    - EL MEHDI Aya
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#E8A87C"
+        android:pathData="M12,44h72c0,20 -14,34 -36,34S12,64 12,44z" />
+    <path
+        android:fillColor="#C2571A"
+        android:pathData="M30,80h36v4h-36z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,34c-4,-6 4,-8 0,-14M48,34c-4,-6 4,-8 0,-14M60,34c-4,-6 4,-8 0,-14"
+        android:strokeColor="#E8A87C"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>
