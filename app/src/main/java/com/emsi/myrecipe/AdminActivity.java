@@ -2,7 +2,8 @@
  * Projet      : MyRecipe
  * Fichier     : AdminActivity.java
  * Description : Espace administrateur : gérer recettes, utilisateurs et catégories
- * Responsable :
+ * Responsables :
+ *   - EL mehdi Aya
  *   - MOUISSI Charifa
  */
 package com.emsi.myrecipe;
