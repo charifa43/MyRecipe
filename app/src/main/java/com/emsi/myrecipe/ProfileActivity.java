@@ -8,10 +8,11 @@
 package com.emsi.myrecipe;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.SimpleCursorAdapter;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,20 +22,19 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-import java.util.ArrayList;
 
 public class ProfileActivity extends AppCompatActivity {
 
     private TextView txtStats;
     private ListView listMine;
-    private ArrayList<Recipe> mine = new ArrayList<>();
-    private ArrayList<String> labels = new ArrayList<>();
-    private ArrayAdapter<String> adapter;
+    private DatabaseHelper databaseHelper;
+    private SimpleCursorAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+        databaseHelper = new DatabaseHelper(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -57,14 +57,15 @@ public class ProfileActivity extends AppCompatActivity {
         txtEmail.setText(RecipeData.currentUser + "@myrecipe.ma");
         txtRole.setText(RecipeData.currentRole);
 
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, labels);
+        adapter = new SimpleCursorAdapter(this, android.R.layout.simple_list_item_1,
+                null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
         listMine.setAdapter(adapter);
 
         listMine.setOnItemClickListener((parent, view, position, id) -> {
-            Recipe r = mine.get(position);
+            Cursor c = (Cursor) parent.getItemAtPosition(position);
             Intent intent = new Intent(ProfileActivity.this, RecipeDetailsActivity.class);
-            intent.putExtra("recipe_id", r.getId());
-            intent.putExtra("recipe_title", r.getTitle());
+            intent.putExtra("recipe_id", (int) id);
+            intent.putExtra("recipe_title", c.getString(c.getColumnIndexOrThrow("title")));
             startActivity(intent);
         });
 
@@ -94,14 +95,16 @@ public class ProfileActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        mine.clear();
-        mine.addAll(RecipeData.myRecipes());
-        labels.clear();
-        for (Recipe r : mine) {
-            labels.add(r.getTitle() + "  •  " + r.getPreparationTime() + " min");
-        }
-        adapter.notifyDataSetChanged();
-        txtStats.setText(getString(R.string.stats_format, mine.size(), RecipeData.favoriteIds.size()));
+        adapter.changeCursor(databaseHelper.mesRecettes(RecipeData.currentUser));
+        txtStats.setText(getString(R.string.stats_format, adapter.getCount(),
+                databaseHelper.nombreFavoris(RecipeData.currentUser)));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (adapter != null) adapter.changeCursor(null);
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 
     @Override

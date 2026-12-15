@@ -37,6 +37,11 @@
     <string name="error_terms">Vous devez accepter les conditions</string>
     <string name="msg_account_created">Compte créé. Vous pouvez vous connecter.</string>
     <string name="msg_email_prefilled">Adresse e-mail pré-remplie</string>
+    <string name="msg_login_failed">E-mail ou mot de passe incorrect</string>
+    <string name="msg_not_admin">Ce compte n\'est pas administrateur</string>
+    <string name="error_email_exists">Cette adresse e-mail est déjà utilisée</string>
+    <string name="error_name_exists">Ce nom est déjà utilisé</string>
+    <string name="msg_register_failed">Échec de la création du compte</string>
 
     <!-- Accueil -->
     <string name="hello_user">Bonjour, %1$s</string>
@@ -132,7 +137,7 @@
     <string name="hint_new_user">Nouvel utilisateur</string>
     <string name="error_user_empty">Nom d\'utilisateur obligatoire</string>
     <string name="error_user_exists">Cet utilisateur existe déjà</string>
-    <string name="msg_user_added">Utilisateur ajouté</string>
+    <string name="msg_user_added">Utilisateur ajouté (mot de passe : 1234)</string>
     <string name="msg_category_renamed">Catégorie modifiée</string>
     <string name="hint_new_category">Nouvelle catégorie</string>
     <string name="btn_add">Ajouter</string>

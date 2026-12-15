@@ -8,12 +8,13 @@
 package com.emsi.myrecipe;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.util.SparseBooleanArray;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.SimpleCursorAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,14 +28,14 @@ public class FavoritesActivity extends AppCompatActivity {
 
     private ListView listFav;
     private TextView txtEmpty;
-    private ArrayList<Recipe> favorites = new ArrayList<>();
-    private ArrayList<String> labels = new ArrayList<>();
-    private ArrayAdapter<String> adapter;
+    private DatabaseHelper databaseHelper;
+    private SimpleCursorAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_favorites);
+        databaseHelper = new DatabaseHelper(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -49,16 +50,17 @@ public class FavoritesActivity extends AppCompatActivity {
         Button btnRemove = findViewById(R.id.btnRemove);
 
         listFav.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-        adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_multiple_choice, labels);
+        adapter = new SimpleCursorAdapter(this,
+                android.R.layout.simple_list_item_multiple_choice,
+                null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
         listFav.setAdapter(adapter);
 
         // Un clic coche/décoche ; un appui long ouvre les détails
         listFav.setOnItemLongClickListener((parent, view, position, id) -> {
-            Recipe r = favorites.get(position);
+            Cursor c = (Cursor) parent.getItemAtPosition(position);
             Intent intent = new Intent(FavoritesActivity.this, RecipeDetailsActivity.class);
-            intent.putExtra("recipe_id", r.getId());
-            intent.putExtra("recipe_title", r.getTitle());
+            intent.putExtra("recipe_id", (int) id);
+            intent.putExtra("recipe_title", c.getString(c.getColumnIndexOrThrow("title")));
             startActivity(intent);
             return true;
         });
@@ -66,9 +68,10 @@ public class FavoritesActivity extends AppCompatActivity {
         btnRemove.setOnClickListener(v -> {
             SparseBooleanArray selected = listFav.getCheckedItemPositions();
             ArrayList<Integer> toRemove = new ArrayList<>();
-            for (int i = 0; i < favorites.size(); i++) {
+            for (int i = 0; i < listFav.getCount(); i++) {
                 if (selected.get(i)) {
-                    toRemove.add(favorites.get(i).getId());
+                    Cursor c = (Cursor) listFav.getItemAtPosition(i);
+                    toRemove.add(c.getInt(c.getColumnIndexOrThrow("_id")));
                 }
             }
             if (toRemove.isEmpty()) {
@@ -76,7 +79,7 @@ public class FavoritesActivity extends AppCompatActivity {
                 return;
             }
             for (Integer id : toRemove) {
-                RecipeData.favoriteIds.remove(id);
+                databaseHelper.retirerFavori(RecipeData.currentUser, id);
             }
             Toast.makeText(this, R.string.msg_favorites_removed, Toast.LENGTH_SHORT).show();
             refreshList();
@@ -84,16 +87,10 @@ public class FavoritesActivity extends AppCompatActivity {
     }
 
     private void refreshList() {
-        favorites.clear();
-        favorites.addAll(RecipeData.favoriteRecipes());
-        labels.clear();
-        for (Recipe r : favorites) {
-            labels.add(r.getTitle() + "  •  " + r.getCategory());
-        }
         listFav.clearChoices();
-        adapter.notifyDataSetChanged();
+        adapter.changeCursor(databaseHelper.afficherFavoris(RecipeData.currentUser));
 
-        if (favorites.isEmpty()) {
+        if (adapter.getCount() == 0) {
             txtEmpty.setVisibility(View.VISIBLE);
         } else {
             txtEmpty.setVisibility(View.GONE);
@@ -104,6 +101,13 @@ public class FavoritesActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshList();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (adapter != null) adapter.changeCursor(null);
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 
     @Override

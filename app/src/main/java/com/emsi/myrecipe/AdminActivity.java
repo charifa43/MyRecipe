@@ -9,6 +9,7 @@
 package com.emsi.myrecipe;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -19,6 +20,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -27,7 +29,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-import java.util.ArrayList;
 
 public class AdminActivity extends AppCompatActivity {
 
@@ -37,12 +38,12 @@ public class AdminActivity extends AppCompatActivity {
     private EditText edtInput;
     private Button btnAddItem;
 
-    private ArrayList<String> labels = new ArrayList<>();
-    private ArrayList<Integer> recipeIds = new ArrayList<>();
-    private ArrayAdapter<String> adapter;
+    private DatabaseHelper databaseHelper;
+    private SimpleCursorAdapter adapter;
 
-    // Position de la catégorie en cours de modification (-1 = mode ajout)
-    private int editIndex = -1;
+    // Identifiant de la catégorie en cours de modification (-1 = mode ajout)
+    private int editId = -1;
+    private String editOldName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +56,7 @@ public class AdminActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_admin);
+        databaseHelper = new DatabaseHelper(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -76,7 +78,8 @@ public class AdminActivity extends AppCompatActivity {
         spAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spSection.setAdapter(spAdapter);
 
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, labels);
+        adapter = new SimpleCursorAdapter(this, android.R.layout.simple_list_item_1,
+                null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
         listAdmin.setAdapter(adapter);
 
         spSection.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -91,7 +94,10 @@ public class AdminActivity extends AppCompatActivity {
             }
         });
 
-        listAdmin.setOnItemClickListener((parent, view, position, id) -> onItemTapped(position));
+        listAdmin.setOnItemClickListener((parent, view, position, id) -> {
+            Cursor c = (Cursor) parent.getItemAtPosition(position);
+            onItemTapped(id, c.getString(c.getColumnIndexOrThrow("label")));
+        });
 
         btnAddItem.setOnClickListener(v -> saveItem());
     }
@@ -102,7 +108,8 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void resetForm() {
-        editIndex = -1;
+        editId = -1;
+        editOldName = "";
         edtInput.setText("");
         edtInput.setError(null);
         btnAddItem.setText(R.string.btn_add);
@@ -115,20 +122,15 @@ public class AdminActivity extends AppCompatActivity {
 
     private void refreshList() {
         int section = section();
-        labels.clear();
-        recipeIds.clear();
-
+        Cursor cursor;
         if (section == 0) {
-            for (Recipe r : RecipeData.recipes) {
-                labels.add(r.getTitle() + "  (" + r.getAuthor() + ")");
-                recipeIds.add(r.getId());
-            }
+            cursor = databaseHelper.toutesLesRecettes();
         } else if (section == 1) {
-            labels.addAll(RecipeData.users);
+            cursor = databaseHelper.afficherUtilisateurs();
         } else {
-            labels.addAll(RecipeData.categories);
+            cursor = databaseHelper.afficherCategories();
         }
-        adapter.notifyDataSetChanged();
+        adapter.changeCursor(cursor);
 
         if (section == 0) {
             layoutAdd.setVisibility(View.GONE);
@@ -137,34 +139,35 @@ public class AdminActivity extends AppCompatActivity {
         }
     }
 
-    private void onItemTapped(int position) {
+    private void onItemTapped(long id, String label) {
         if (section() == 1) {
             // Utilisateurs : ajout (formulaire) ou suppression
-            confirmDelete(position);
+            confirmDelete(id, label);
             return;
         }
         // Recettes et catégories : modifier ou supprimer
         String[] actions = {"Modifier", "Supprimer"};
         new AlertDialog.Builder(this)
-                .setTitle(labels.get(position))
+                .setTitle(label)
                 .setItems(actions, (dialog, which) -> {
                     if (which == 0) {
-                        startEdit(position);
+                        startEdit(id, label);
                     } else {
-                        confirmDelete(position);
+                        confirmDelete(id, label);
                     }
                 })
                 .show();
     }
 
-    private void startEdit(int position) {
+    private void startEdit(long id, String label) {
         if (section() == 0) {
             Intent intent = new Intent(AdminActivity.this, AddRecipeActivity.class);
-            intent.putExtra("recipe_id", recipeIds.get(position));
+            intent.putExtra("recipe_id", (int) id);
             startActivity(intent);
         } else {
-            editIndex = position;
-            edtInput.setText(labels.get(position));
+            editId = (int) id;
+            editOldName = label;
+            edtInput.setText(label);
             edtInput.setSelection(edtInput.getText().length());
             btnAddItem.setText(R.string.btn_save);
         }
@@ -178,33 +181,28 @@ public class AdminActivity extends AppCompatActivity {
                 edtInput.setError(getString(R.string.error_user_empty));
                 return;
             }
-            if (RecipeData.users.contains(name)) {
+            if (databaseHelper.utilisateurExiste(name)) {
                 edtInput.setError(getString(R.string.error_user_exists));
                 return;
             }
-            RecipeData.users.add(name);
+            // Compte créé par l'admin : e-mail et mot de passe par défaut
+            databaseHelper.ajouterUtilisateur(name, name + "@myrecipe.ma", "1234", "USER", "Débutant");
             Toast.makeText(this, R.string.msg_user_added, Toast.LENGTH_SHORT).show();
         } else {
             if (name.isEmpty()) {
                 edtInput.setError(getString(R.string.error_category_name));
                 return;
             }
-            boolean sameName = editIndex >= 0 && RecipeData.categories.get(editIndex).equals(name);
-            if (RecipeData.categories.contains(name) && !sameName) {
+            boolean sameName = editId >= 0 && editOldName.equals(name);
+            if (databaseHelper.categorieExiste(name) && !sameName) {
                 edtInput.setError(getString(R.string.error_category_exists));
                 return;
             }
-            if (editIndex >= 0) {
-                String oldName = RecipeData.categories.get(editIndex);
-                RecipeData.categories.set(editIndex, name);
-                for (Recipe r : RecipeData.recipes) {
-                    if (r.getCategory().equals(oldName)) {
-                        r.setCategory(name);
-                    }
-                }
+            if (editId >= 0) {
+                databaseHelper.renommerCategorie(editId, editOldName, name);
                 Toast.makeText(this, R.string.msg_category_renamed, Toast.LENGTH_SHORT).show();
             } else {
-                RecipeData.categories.add(name);
+                databaseHelper.ajouterCategorie(name);
                 Toast.makeText(this, R.string.msg_category_added, Toast.LENGTH_SHORT).show();
             }
         }
@@ -212,9 +210,8 @@ public class AdminActivity extends AppCompatActivity {
         refreshList();
     }
 
-    private void confirmDelete(int position) {
+    private void confirmDelete(long id, String item) {
         int section = section();
-        String item = labels.get(position);
 
         if (section == 1 && (item.equals("admin") || item.equals(RecipeData.currentUser))) {
             Toast.makeText(this, R.string.msg_cannot_delete_user, Toast.LENGTH_SHORT).show();
@@ -226,11 +223,11 @@ public class AdminActivity extends AppCompatActivity {
                 .setMessage(getString(R.string.dialog_admin_delete_message, item))
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
                     if (section == 0) {
-                        RecipeData.deleteRecipe(recipeIds.get(position));
+                        databaseHelper.supprimerRecette((int) id);
                     } else if (section == 1) {
-                        RecipeData.users.remove(item);
+                        databaseHelper.supprimerUtilisateur((int) id);
                     } else {
-                        RecipeData.categories.remove(item);
+                        databaseHelper.supprimerCategorie((int) id);
                     }
                     Toast.makeText(AdminActivity.this, R.string.msg_deleted, Toast.LENGTH_SHORT).show();
                     resetForm();
@@ -270,5 +267,12 @@ public class AdminActivity extends AppCompatActivity {
         if (adapter != null) {
             refreshList();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (adapter != null) adapter.changeCursor(null);
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 }

@@ -21,10 +21,13 @@ import androidx.appcompat.widget.Toolbar;
 
 public class RegisterActivity extends AppCompatActivity {
 
+    private DatabaseHelper databaseHelper;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
+        databaseHelper = new DatabaseHelper(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -75,11 +78,31 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            RecipeData.addUserIfAbsent(name.toLowerCase());
+            if (databaseHelper.emailExiste(email)) {
+                edtEmail.setError(getString(R.string.error_email_exists));
+                return;
+            }
+            if (databaseHelper.utilisateurExiste(name.toLowerCase())) {
+                edtName.setError(getString(R.string.error_name_exists));
+                return;
+            }
+
+            String level = spLevel.getSelectedItem().toString();
+            long result = databaseHelper.ajouterUtilisateur(name.toLowerCase(), email, pwd, "USER", level);
+            if (result == -1) {
+                Toast.makeText(this, R.string.msg_register_failed, Toast.LENGTH_SHORT).show();
+                return;
+            }
             RecipeData.lastEmail = email;
             Toast.makeText(this, R.string.msg_account_created, Toast.LENGTH_SHORT).show();
             finish();
         });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 
     @Override

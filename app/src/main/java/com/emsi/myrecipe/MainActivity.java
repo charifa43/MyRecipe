@@ -8,6 +8,7 @@
 package com.emsi.myrecipe;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -19,6 +20,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.PopupMenu;
+import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -28,7 +30,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import java.util.ArrayList;
-import java.util.Collections;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -39,9 +40,8 @@ public class MainActivity extends AppCompatActivity {
     private ListView listRecipes;
     private TextView txtEmpty;
 
-    private ArrayList<Recipe> shown = new ArrayList<>();
-    private ArrayList<String> labels = new ArrayList<>();
-    private ArrayAdapter<String> adapter;
+    private DatabaseHelper databaseHelper;
+    private SimpleCursorAdapter adapter;
 
     private ArrayList<String> categoryNames = new ArrayList<>();
     private ArrayAdapter<String> categoryAdapter;
@@ -54,6 +54,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         Log.d(TAG, "MainActivity : onCreate()");
+        databaseHelper = new DatabaseHelper(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -75,7 +76,9 @@ public class MainActivity extends AppCompatActivity {
         listRecipes = findViewById(R.id.listRecipes);
         txtEmpty = findViewById(R.id.txtEmpty);
 
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, labels);
+        // Le Cursor (colonnes _id, title, label) est fourni par refreshList()
+        adapter = new SimpleCursorAdapter(this, android.R.layout.simple_list_item_1,
+                null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
         listRecipes.setAdapter(adapter);
 
         categoryAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categoryNames);
@@ -122,10 +125,10 @@ public class MainActivity extends AppCompatActivity {
         btnAdd.setOnClickListener(v -> openAddRecipe());
 
         listRecipes.setOnItemClickListener((parent, view, position, id) -> {
-            Recipe r = shown.get(position);
+            Cursor c = (Cursor) parent.getItemAtPosition(position);
             Intent intent = new Intent(MainActivity.this, RecipeDetailsActivity.class);
-            intent.putExtra("recipe_id", r.getId());
-            intent.putExtra("recipe_title", r.getTitle());
+            intent.putExtra("recipe_id", (int) id);
+            intent.putExtra("recipe_title", c.getString(c.getColumnIndexOrThrow("title")));
             startActivity(intent);
         });
     }
@@ -158,7 +161,7 @@ public class MainActivity extends AppCompatActivity {
         }
         categoryNames.clear();
         categoryNames.add(getString(R.string.all_categories));
-        categoryNames.addAll(RecipeData.categories);
+        categoryNames.addAll(databaseHelper.listeCategories());
         categoryAdapter.notifyDataSetChanged();
         int index = categoryNames.indexOf(selected);
         if (index < 0) {
@@ -174,22 +177,12 @@ public class MainActivity extends AppCompatActivity {
             category = categoryNames.get(pos);
         }
 
-        shown.clear();
-        shown.addAll(RecipeData.search(edtSearch.getText().toString(), category));
+        // Nouvelle requête SELECT -> nouveau Cursor -> changeCursor() (ferme l'ancien)
+        Cursor cursor = databaseHelper.rechercherRecettes(edtSearch.getText().toString(),
+                category, RecipeData.currentUser, RecipeData.isAdmin(), sortMode);
+        adapter.changeCursor(cursor);
 
-        if (sortMode == 1) {
-            Collections.sort(shown, (a, b) -> a.getTitle().compareToIgnoreCase(b.getTitle()));
-        } else if (sortMode == 2) {
-            Collections.sort(shown, (a, b) -> Integer.compare(a.getPreparationTime(), b.getPreparationTime()));
-        }
-
-        labels.clear();
-        for (Recipe r : shown) {
-            labels.add(r.getTitle() + "  •  " + r.getPreparationTime() + " min  •  " + r.getAuthor());
-        }
-        adapter.notifyDataSetChanged();
-
-        if (shown.isEmpty()) {
+        if (adapter.getCount() == 0) {
             txtEmpty.setVisibility(View.VISIBLE);
         } else {
             txtEmpty.setVisibility(View.GONE);
@@ -274,6 +267,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (adapter != null) adapter.changeCursor(null);
+        if (databaseHelper != null) databaseHelper.close();
         super.onDestroy();
         Log.d(TAG, "MainActivity : onDestroy() -> activité détruite (isChangingConfigurations = "
                 + isChangingConfigurations() + ")");

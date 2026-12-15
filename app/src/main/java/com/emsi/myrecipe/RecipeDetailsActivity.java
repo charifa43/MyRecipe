@@ -28,6 +28,7 @@ import java.util.Locale;
 public class RecipeDetailsActivity extends AppCompatActivity {
 
     private int recipeId;
+    private DatabaseHelper databaseHelper;
     private Recipe recipe;
 
     private TextView txtTitle;
@@ -51,6 +52,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipe_details);
+        databaseHelper = new DatabaseHelper(this);
 
         // Réception des données transmises par MainActivity
         Intent intent = getIntent();
@@ -103,7 +105,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
                         .show();
                 return;
             }
-            RecipeData.toggleFavorite(recipeId);
+            databaseHelper.basculerFavori(RecipeData.currentUser, recipeId);
             updateFavoriteButton();
         });
 
@@ -136,7 +138,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
     }
 
     private void showRecipe() {
-        recipe = RecipeData.findById(recipeId);
+        recipe = databaseHelper.trouverRecette(recipeId);
         if (recipe == null) {
             Toast.makeText(this, R.string.msg_recipe_not_found, Toast.LENGTH_SHORT).show();
             finish();
@@ -170,7 +172,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
     }
 
     private void updateFavoriteButton() {
-        if (RecipeData.isFavorite(recipeId)) {
+        if (databaseHelper.estFavori(RecipeData.currentUser, recipeId)) {
             btnFavorite.setText(R.string.btn_remove_favorite);
         } else {
             btnFavorite.setText(R.string.btn_add_favorite);
@@ -216,7 +218,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
                 .setTitle(R.string.dialog_delete_title)
                 .setMessage(R.string.dialog_delete_message)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    RecipeData.deleteRecipe(recipeId);
+                    databaseHelper.supprimerRecette(recipeId);
                     Toast.makeText(RecipeDetailsActivity.this, R.string.msg_recipe_deleted, Toast.LENGTH_SHORT).show();
                     finish();
                 })
@@ -249,6 +251,7 @@ public class RecipeDetailsActivity extends AppCompatActivity {
             tts.stop();
             tts.shutdown();
         }
+        if (databaseHelper != null) databaseHelper.close();
         super.onDestroy();
     }
 

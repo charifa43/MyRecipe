@@ -28,6 +28,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -47,13 +48,16 @@ public class AddRecipeActivity extends AppCompatActivity {
     private ImageView imgRecipe;
     private String imageUri = "";
     private ActivityResultLauncher<String[]> pickImage;
+    private ArrayList<String> categoryNames = new ArrayList<>();
 
     private int editId = -1;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_recipe);
+        databaseHelper = new DatabaseHelper(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -92,14 +96,15 @@ public class AddRecipeActivity extends AppCompatActivity {
         });
         btnPickImage.setOnClickListener(v -> pickImage.launch(new String[]{"image/*"}));
 
+        categoryNames = databaseHelper.listeCategories();
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, RecipeData.categories);
+                this, android.R.layout.simple_spinner_item, categoryNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spCategory.setAdapter(adapter);
 
         // Mode modification si un identifiant a été transmis par l'Intent
         editId = getIntent().getIntExtra("recipe_id", -1);
-        Recipe existing = RecipeData.findById(editId);
+        Recipe existing = databaseHelper.trouverRecette(editId);
         if (existing != null) {
             if (bar != null) {
                 bar.setTitle(R.string.title_edit_recipe);
@@ -150,7 +155,7 @@ public class AddRecipeActivity extends AppCompatActivity {
         imageUri = r.getImageUri();
         showPreview();
 
-        int index = RecipeData.categories.indexOf(r.getCategory());
+        int index = categoryNames.indexOf(r.getCategory());
         if (index >= 0) {
             spCategory.setSelection(index);
         }
@@ -219,10 +224,10 @@ public class AddRecipeActivity extends AppCompatActivity {
             Recipe r = new Recipe(0, title, description, ingredients, instructions, time,
                     category, RecipeData.currentUser, difficulty, isPublic, date, hour);
             r.setImageUri(imageUri);
-            RecipeData.addRecipe(r);
+            databaseHelper.ajouterRecette(r);
             Toast.makeText(this, R.string.msg_recipe_published, Toast.LENGTH_SHORT).show();
         } else {
-            Recipe r = RecipeData.findById(editId);
+            Recipe r = databaseHelper.trouverRecette(editId);
             r.setTitle(title);
             r.setDescription(description);
             r.setIngredients(ingredients);
@@ -234,9 +239,16 @@ public class AddRecipeActivity extends AppCompatActivity {
             r.setCreatedAt(date);
             r.setReminderTime(hour);
             r.setImageUri(imageUri);
+            databaseHelper.modifierRecette(r);
             Toast.makeText(this, R.string.msg_recipe_updated, Toast.LENGTH_SHORT).show();
         }
         finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
     }
 
     @Override
