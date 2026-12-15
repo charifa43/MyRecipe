@@ -66,33 +66,6 @@
                 android:hint="@string/hint_password"
                 android:inputType="textPassword" />
 
-            <TextView
-                style="@style/MyRecipe.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_role" />
-
-            <RadioGroup
-                android:id="@+id/rgRole"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/rbUser"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/role_user" />
-
-                <RadioButton
-                    android:id="@+id/rbAdmin"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="@string/role_admin" />
-            </RadioGroup>
-
             <CheckBox
                 android:id="@+id/chkRemember"
                 android:layout_width="wrap_content"

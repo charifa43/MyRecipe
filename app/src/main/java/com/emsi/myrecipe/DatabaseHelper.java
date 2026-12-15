@@ -302,44 +302,63 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return r;
     }
 
+    // Liste groupée par catégorie : pour chaque catégorie, une ligne-titre (_id négatif)
+    // suivie des recettes de cette catégorie. "tri" est la colonne de tri des recettes.
+    private Cursor recettesParCategorie(String labelRecette, String where,
+                                        ArrayList<String> args, String tri) {
+        String ordre = "IFNULL((SELECT c.id FROM category c WHERE c.name = recipe.category), 999)";
+        String sql =
+                "SELECT -MIN(id) AS _id, '' AS title, '—  ' || category || '  —' AS label, " +
+                        ordre + " AS ord, category AS cat, 0 AS kind, 0 AS tri " +
+                        "FROM recipe WHERE " + where + " GROUP BY category " +
+                        "UNION ALL " +
+                        "SELECT id AS _id, title, " + labelRecette + " AS label, " +
+                        ordre + " AS ord, category AS cat, 1 AS kind, " + tri + " AS tri " +
+                        "FROM recipe WHERE " + where +
+                        " ORDER BY ord, cat, kind, tri";
+
+        // Les mêmes paramètres "?" servent aux deux SELECT
+        ArrayList<String> tous = new ArrayList<>(args);
+        tous.addAll(args);
+        return getReadableDatabase().rawQuery(sql, tous.toArray(new String[0]));
+    }
+
     // Recherche pour l'accueil. sortMode : 0 = aucun tri, 1 = titre, 2 = temps.
-    // Un visiteur ou un utilisateur voit les recettes publiques et les siennes ;
-    // l'administrateur voit tout.
+    // Un visiteur ou un utilisateur voit les recettes publiques et les siennes.
+    // Le résultat est groupé par catégorie (tri appliqué dans chaque catégorie).
     public Cursor rechercherRecettes(String texte, String categorie, String utilisateur,
                                      boolean admin, int sortMode) {
-        String sql = "SELECT id AS _id, title, " +
-                "title || '  •  ' || preparation_time || ' min  •  ' || author AS label " +
-                "FROM recipe WHERE 1 = 1";
+        String where = "1 = 1";
         ArrayList<String> args = new ArrayList<>();
 
         if (!admin) {
-            sql += " AND (is_public = 1 OR author = ?)";
+            where += " AND (is_public = 1 OR author = ?)";
             args.add(utilisateur);
         }
         if (!texte.trim().isEmpty()) {
-            sql += " AND title LIKE ?";
+            where += " AND title LIKE ?";
             args.add("%" + texte.trim() + "%");
         }
         if (!categorie.isEmpty()) {
-            sql += " AND category = ?";
+            where += " AND category = ?";
             args.add(categorie);
         }
 
+        String tri = "id";
         if (sortMode == 1) {
-            sql += " ORDER BY title COLLATE NOCASE ASC";
+            tri = "LOWER(title)";
         } else if (sortMode == 2) {
-            sql += " ORDER BY preparation_time ASC";
-        } else {
-            sql += " ORDER BY id ASC";
+            tri = "preparation_time";
         }
-        return getReadableDatabase().rawQuery(sql, args.toArray(new String[0]));
+        return recettesParCategorie(
+                "title || '  •  ' || preparation_time || ' min  •  ' || author",
+                where, args, tri);
     }
 
-    // Espace administrateur : toutes les recettes.
+    // Espace administrateur : toutes les recettes, groupées par catégorie.
     public Cursor toutesLesRecettes() {
-        return getReadableDatabase().rawQuery(
-                "SELECT id AS _id, title || '  (' || author || ')' AS label " +
-                        "FROM recipe ORDER BY id", null);
+        return recettesParCategorie("title || '  (' || author || ')'",
+                "1 = 1", new ArrayList<String>(), "id");
     }
 
     // Profil : les recettes de l'utilisateur.

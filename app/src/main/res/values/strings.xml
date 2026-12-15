@@ -37,6 +37,9 @@
     <string name="error_terms">Vous devez accepter les conditions</string>
     <string name="msg_account_created">Compte créé. Vous pouvez vous connecter.</string>
     <string name="msg_email_prefilled">Adresse e-mail pré-remplie</string>
+    <string name="tab_recipes">Recettes</string>
+    <string name="tab_users">Utilisateurs</string>
+    <string name="tab_categories">Catégories</string>
     <string name="msg_login_failed">E-mail ou mot de passe incorrect</string>
     <string name="msg_not_admin">Ce compte n\'est pas administrateur</string>
     <string name="error_email_exists">Cette adresse e-mail est déjà utilisée</string>

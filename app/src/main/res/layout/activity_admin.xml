@@ -28,10 +28,31 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <Spinner
-            android:id="@+id/spSection"
+        <RadioGroup
+            android:id="@+id/rgSection"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_toggle_track"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <RadioButton
+                android:id="@+id/rbRecipes"
+                style="@style/MyRecipe.ToggleItem"
+                android:checked="true"
+                android:text="@string/tab_recipes" />
+
+            <RadioButton
+                android:id="@+id/rbUsers"
+                style="@style/MyRecipe.ToggleItem"
+                android:text="@string/tab_users" />
+
+            <RadioButton
+                android:id="@+id/rbCategories"
+                style="@style/MyRecipe.ToggleItem"
+                android:text="@string/tab_categories" />
+        </RadioGroup>
 
         <TextView
             android:layout_width="match_parent"

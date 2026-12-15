@@ -14,14 +14,12 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.RadioGroup;
 import android.widget.SimpleCursorAdapter;
-import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
@@ -32,7 +30,7 @@ import androidx.appcompat.widget.Toolbar;
 
 public class AdminActivity extends AppCompatActivity {
 
-    private Spinner spSection;
+    private RadioGroup rgSection;
     private ListView listAdmin;
     private LinearLayout layoutAdd;
     private EditText edtInput;
@@ -66,32 +64,19 @@ public class AdminActivity extends AppCompatActivity {
             bar.setSubtitle(getString(R.string.hello_user, RecipeData.currentUser));
         }
 
-        spSection = findViewById(R.id.spSection);
+        rgSection = findViewById(R.id.rgSection);
         listAdmin = findViewById(R.id.listAdmin);
         layoutAdd = findViewById(R.id.layoutAdd);
         edtInput = findViewById(R.id.edtInput);
         btnAddItem = findViewById(R.id.btnAddItem);
 
-        String[] sections = {"Recettes", "Utilisateurs", "Catégories"};
-        ArrayAdapter<String> spAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, sections);
-        spAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spSection.setAdapter(spAdapter);
-
         adapter = new SimpleCursorAdapter(this, android.R.layout.simple_list_item_1,
                 null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
         listAdmin.setAdapter(adapter);
 
-        spSection.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                resetForm();
-                refreshList();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
+        rgSection.setOnCheckedChangeListener((group, checkedId) -> {
+            resetForm();
+            refreshList();
         });
 
         listAdmin.setOnItemClickListener((parent, view, position, id) -> {
@@ -104,7 +89,13 @@ public class AdminActivity extends AppCompatActivity {
 
     // Section affichée : 0 = recettes, 1 = utilisateurs, 2 = catégories
     private int section() {
-        return spSection.getSelectedItemPosition();
+        int checked = rgSection.getCheckedRadioButtonId();
+        if (checked == R.id.rbUsers) {
+            return 1;
+        } else if (checked == R.id.rbCategories) {
+            return 2;
+        }
+        return 0;
     }
 
     private void resetForm() {
@@ -140,6 +131,7 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private void onItemTapped(long id, String label) {
+        if (id < 0) return; // ligne-titre d'une catégorie
         if (section() == 1) {
             // Utilisateurs : ajout (formulaire) ou suppression
             confirmDelete(id, label);

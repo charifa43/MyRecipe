@@ -52,6 +52,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // L'administrateur n'a accès qu'à son espace d'administration
+        if (RecipeData.isAdmin()) {
+            startActivity(new Intent(this, AdminActivity.class));
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_main);
         Log.d(TAG, "MainActivity : onCreate()");
         databaseHelper = new DatabaseHelper(this);
@@ -125,6 +133,7 @@ public class MainActivity extends AppCompatActivity {
         btnAdd.setOnClickListener(v -> openAddRecipe());
 
         listRecipes.setOnItemClickListener((parent, view, position, id) -> {
+            if (id < 0) return; // ligne-titre d'une catégorie
             Cursor c = (Cursor) parent.getItemAtPosition(position);
             Intent intent = new Intent(MainActivity.this, RecipeDetailsActivity.class);
             intent.putExtra("recipe_id", (int) id);
@@ -192,7 +201,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
-        menu.findItem(R.id.action_admin).setVisible(RecipeData.isAdmin());
         if (RecipeData.isVisitor()) {
             menu.findItem(R.id.action_add).setVisible(false);
             menu.findItem(R.id.action_favorites).setVisible(false);
@@ -213,9 +221,6 @@ public class MainActivity extends AppCompatActivity {
             return true;
         } else if (id == R.id.action_profile) {
             startActivity(new Intent(this, ProfileActivity.class));
-            return true;
-        } else if (id == R.id.action_admin) {
-            startActivity(new Intent(this, AdminActivity.class));
             return true;
         } else if (id == R.id.action_logout) {
             if (RecipeData.isVisitor()) {

@@ -23,7 +23,6 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText edtEmail;
     private EditText edtPassword;
-    private RadioGroup rgRole;
     private CheckBox chkRemember;
     private DatabaseHelper databaseHelper;
 
@@ -35,7 +34,6 @@ public class LoginActivity extends AppCompatActivity {
 
         edtEmail = findViewById(R.id.edtEmail);
         edtPassword = findViewById(R.id.edtPassword);
-        rgRole = findViewById(R.id.rgRole);
         chkRemember = findViewById(R.id.chkRemember);
         Button btnLogin = findViewById(R.id.btnLogin);
         TextView txtRegister = findViewById(R.id.txtRegister);
@@ -76,14 +74,8 @@ public class LoginActivity extends AppCompatActivity {
             String roleInDb = c.getString(c.getColumnIndexOrThrow("role"));
             c.close();
 
-            String role = "USER";
-            if (rgRole.getCheckedRadioButtonId() == R.id.rbAdmin) {
-                if (!roleInDb.equals("ADMIN")) {
-                    Toast.makeText(this, R.string.msg_not_admin, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                role = "ADMIN";
-            }
+            // Le rôle est celui du compte : un admin arrive toujours sur son espace admin
+            String role = roleInDb;
 
             RecipeData.currentUser = name;
             RecipeData.currentRole = role;
