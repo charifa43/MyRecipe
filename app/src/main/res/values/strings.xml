@@ -40,6 +40,13 @@
     <string name="tab_recipes">Recettes</string>
     <string name="tab_users">Utilisateurs</string>
     <string name="tab_categories">Catégories</string>
+    <string name="level_beginner">Débutant</string>
+    <string name="level_intermediate">Intermédiaire</string>
+    <string name="level_expert">Expert</string>
+    <string name="register_prompt">Pas encore de compte ?</string>
+    <string name="register_action"><u>S\'inscrire</u></string>
+    <string name="label_recipes">Recettes</string>
+    <string name="chip_all">Toutes</string>
     <string name="msg_login_failed">E-mail ou mot de passe incorrect</string>
     <string name="msg_not_admin">Ce compte n\'est pas administrateur</string>
     <string name="error_email_exists">Cette adresse e-mail est déjà utilisée</string>

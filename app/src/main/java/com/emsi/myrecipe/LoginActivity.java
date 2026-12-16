@@ -10,10 +10,11 @@ package com.emsi.myrecipe;
 import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
-import android.widget.Button;
+import android.text.InputType;
+import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.RadioGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,6 +25,7 @@ public class LoginActivity extends AppCompatActivity {
     private EditText edtEmail;
     private EditText edtPassword;
     private CheckBox chkRemember;
+    private boolean passwordVisible = false;
     private DatabaseHelper databaseHelper;
 
     @Override
@@ -35,9 +37,25 @@ public class LoginActivity extends AppCompatActivity {
         edtEmail = findViewById(R.id.edtEmail);
         edtPassword = findViewById(R.id.edtPassword);
         chkRemember = findViewById(R.id.chkRemember);
-        Button btnLogin = findViewById(R.id.btnLogin);
+        View btnLogin = findViewById(R.id.btnLogin);
         TextView txtRegister = findViewById(R.id.txtRegister);
-        Button btnVisitor = findViewById(R.id.btnVisitor);
+        View btnVisitor = findViewById(R.id.btnVisitor);
+        ImageView imgToggle = findViewById(R.id.imgTogglePassword);
+
+        // Icône "œil" : afficher / masquer le mot de passe
+        imgToggle.setOnClickListener(v -> {
+            passwordVisible = !passwordVisible;
+            if (passwordVisible) {
+                edtPassword.setInputType(InputType.TYPE_CLASS_TEXT
+                        | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                imgToggle.setImageResource(R.drawable.ic_visibility);
+            } else {
+                edtPassword.setInputType(InputType.TYPE_CLASS_TEXT
+                        | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                imgToggle.setImageResource(R.drawable.ic_visibility_off);
+            }
+            edtPassword.setSelection(edtPassword.getText().length());
+        });
 
         // Un visiteur peut consulter, rechercher et voir les détails sans compte
         btnVisitor.setOnClickListener(v -> {
@@ -74,7 +92,7 @@ public class LoginActivity extends AppCompatActivity {
             String roleInDb = c.getString(c.getColumnIndexOrThrow("role"));
             c.close();
 
-            // Le rôle est celui du compte : un admin arrive toujours sur son espace admin
+            // Le rôle est celui du compte : l'admin arrive sur son espace, l'utilisateur sur l'accueil
             String role = roleInDb;
 
             RecipeData.currentUser = name;

@@ -8,11 +8,11 @@
 package com.emsi.myrecipe;
 
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
@@ -41,15 +41,9 @@ public class RegisterActivity extends AppCompatActivity {
         EditText edtEmail = findViewById(R.id.edtEmail);
         EditText edtPassword = findViewById(R.id.edtPassword);
         EditText edtConfirm = findViewById(R.id.edtConfirm);
-        Spinner spLevel = findViewById(R.id.spLevel);
+        RadioGroup rgLevel = findViewById(R.id.rgLevel);
         CheckBox chkTerms = findViewById(R.id.chkTerms);
         Button btnCreate = findViewById(R.id.btnCreate);
-
-        String[] levels = {"Débutant", "Intermédiaire", "Expert"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, levels);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spLevel.setAdapter(adapter);
 
         btnCreate.setOnClickListener(v -> {
             String name = edtName.getText().toString().trim();
@@ -87,7 +81,9 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
 
-            String level = spLevel.getSelectedItem().toString();
+            // Niveau choisi dans la pilule (texte du bouton sélectionné)
+            RadioButton chosen = findViewById(rgLevel.getCheckedRadioButtonId());
+            String level = chosen.getText().toString();
             long result = databaseHelper.ajouterUtilisateur(name.toLowerCase(), email, pwd, "USER", level);
             if (result == -1) {
                 Toast.makeText(this, R.string.msg_register_failed, Toast.LENGTH_SHORT).show();

@@ -2,12 +2,11 @@
 <!--
   Projet      : MyRecipe
   Fichier     : activity_main.xml
-  Description : Interface graphique d'accueil (liste des recettes)
+  Description : Interface graphique d'accueil (recherche, catégories, liste des recettes)
   Responsable :
     - MOUISSI Charifa
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/primary_dark"
@@ -25,78 +24,55 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/background"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
 
+        <!-- Barre de recherche -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:background="@drawable/bg_search"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/hint_search"
+                android:src="@drawable/ic_search" />
 
             <EditText
                 android:id="@+id/edtSearch"
-                style="@style/MyRecipe.Input"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
+                android:background="@null"
                 android:hint="@string/hint_search"
-                android:inputType="text" />
-
-            <Button
-                android:id="@+id/btnSearch"
-                style="@style/MyRecipe.Button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/btn_search" />
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:textColor="@color/background"
+                android:textColorHint="#B3FFF8F0" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <Spinner
-                android:id="@+id/spCategory"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <Button
-                android:id="@+id/btnSort"
-                style="@style/MyRecipe.ButtonOutline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/btn_sort" />
-        </LinearLayout>
-
-        <FrameLayout
+        <ListView
+            android:id="@+id/listRecipes"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
-            android:layout_weight="1">
-
-            <ListView
-                android:id="@+id/listRecipes"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:divider="@color/border"
-                android:dividerHeight="1dp" />
-
-            <TextView
-                android:id="@+id/txtEmpty"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="@string/empty_recipes"
-                android:textColor="@color/text_secondary"
-                android:visibility="gone" />
-        </FrameLayout>
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:footerDividersEnabled="false"
+            android:headerDividersEnabled="false"
+            android:scrollbars="none" />
 
         <Button
             android:id="@+id/btnAdd"

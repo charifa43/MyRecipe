@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet      : MyRecipe
+  Fichier     : ic_launcher_background.xml
+  Description : Icône de l'application : arrière-plan
+  Responsable :
+    - EL MEHDI Aya
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

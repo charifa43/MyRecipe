@@ -24,15 +24,14 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/background"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp">
 
         <RadioGroup
             android:id="@+id/rgSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_toggle_track"
             android:orientation="horizontal"
             android:padding="4dp">
@@ -58,16 +57,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/admin_hint"
-            android:textColor="@color/text_secondary" />
+            android:textColor="#E8A87C" />
 
         <ListView
             android:id="@+id/listAdmin"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:layout_weight="1"
-            android:divider="@color/border"
-            android:dividerHeight="1dp" />
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:scrollbars="none" />
 
         <LinearLayout
             android:id="@+id/layoutAdd"

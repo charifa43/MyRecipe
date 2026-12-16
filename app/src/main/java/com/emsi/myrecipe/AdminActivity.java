@@ -20,6 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.RadioGroup;
 import android.widget.SimpleCursorAdapter;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
@@ -70,8 +71,22 @@ public class AdminActivity extends AppCompatActivity {
         edtInput = findViewById(R.id.edtInput);
         btnAddItem = findViewById(R.id.btnAddItem);
 
-        adapter = new SimpleCursorAdapter(this, android.R.layout.simple_list_item_1,
-                null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
+        // Même présentation (cartes) que l'accueil
+        adapter = new SimpleCursorAdapter(this, R.layout.item_recipe, null,
+                new String[]{"title", "info", "image", "header"},
+                new int[]{R.id.txtTitle, R.id.txtInfo, R.id.imgRecipe, R.id.txtHeader}, 0);
+        adapter.setViewBinder((view, cursor, columnIndex) -> {
+            if (view.getId() == R.id.txtHeader) {
+                String h = cursor.getString(columnIndex);
+                boolean isHeader = h != null && !h.isEmpty();
+                View row = (View) view.getParent();
+                ((TextView) view).setText(h);
+                view.setVisibility(isHeader ? View.VISIBLE : View.GONE);
+                row.findViewById(R.id.cardRecipe).setVisibility(isHeader ? View.GONE : View.VISIBLE);
+                return true;
+            }
+            return false;
+        });
         listAdmin.setAdapter(adapter);
 
         rgSection.setOnCheckedChangeListener((group, checkedId) -> {

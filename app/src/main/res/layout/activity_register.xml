@@ -75,10 +75,37 @@
                 android:layout_height="wrap_content"
                 android:text="@string/label_level" />
 
-            <Spinner
-                android:id="@+id/spLevel"
+            <RadioGroup
+                android:id="@+id/rgLevel"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_toggle_track"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <RadioButton
+                    android:id="@+id/rbBeginner"
+                    style="@style/MyRecipe.ToggleItem"
+                    android:checked="true"
+                    android:maxLines="1"
+                    android:text="@string/level_beginner"
+                    android:textSize="13sp" />
+
+                <RadioButton
+                    android:id="@+id/rbIntermediate"
+                    style="@style/MyRecipe.ToggleItem"
+                    android:maxLines="1"
+                    android:text="@string/level_intermediate"
+                    android:textSize="13sp" />
+
+                <RadioButton
+                    android:id="@+id/rbExpert"
+                    style="@style/MyRecipe.ToggleItem"
+                    android:maxLines="1"
+                    android:text="@string/level_expert"
+                    android:textSize="13sp" />
+            </RadioGroup>
 
             <CheckBox
                 android:id="@+id/chkTerms"

@@ -3,7 +3,7 @@
  * Fichier     : DatabaseHelper.java
  * Description : Base SQLite (SQLiteOpenHelper) : recettes, utilisateurs, catégories et favoris
  * Responsable :
- *   - (à compléter)
+ *   - MISKY Yahya
  */
 package com.emsi.myrecipe;
 
@@ -173,7 +173,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public Cursor afficherUtilisateurs() {
         return getReadableDatabase().rawQuery(
-                "SELECT id AS _id, name AS label FROM users ORDER BY id", null);
+                "SELECT id AS _id, name AS label, name AS title, " +
+                        "email || '  •  ' || CASE WHEN role = 'ADMIN' THEN 'Administrateur' " +
+                        "ELSE IFNULL(level, 'Utilisateur') END AS info, " +
+                        "'" + R.drawable.ic_person + "' AS image, '' AS header " +
+                        "FROM users ORDER BY id", null);
     }
 
     public int supprimerUtilisateur(int id) {
@@ -187,7 +191,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public Cursor afficherCategories() {
         return getReadableDatabase().rawQuery(
-                "SELECT id AS _id, name AS label FROM category ORDER BY id", null);
+                "SELECT id AS _id, name AS label, name AS title, " +
+                        "(SELECT COUNT(*) FROM recipe WHERE recipe.category = category.name) " +
+                        "|| ' recette(s)' AS info, " +
+                        "'" + R.drawable.ic_recipe_placeholder + "' AS image, '' AS header " +
+                        "FROM category ORDER BY id", null);
     }
 
     // Liste des noms, pour les Spinner.
@@ -304,15 +312,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Liste groupée par catégorie : pour chaque catégorie, une ligne-titre (_id négatif)
     // suivie des recettes de cette catégorie. "tri" est la colonne de tri des recettes.
-    private Cursor recettesParCategorie(String labelRecette, String where,
+    // Colonnes : _id, title, label, info, image, header, ord, cat, kind, tri
+    //  - header : nom de la catégorie pour une ligne-titre, vide pour une recette
+    //  - image  : URI de la photo, ou identifiant de l'image par défaut (bol)
+    private Cursor recettesParCategorie(String labelRecette, String infoRecette, String where,
                                         ArrayList<String> args, String tri) {
         String ordre = "IFNULL((SELECT c.id FROM category c WHERE c.name = recipe.category), 999)";
+        String image = "CASE WHEN image_uri IS NULL OR image_uri = '' THEN '"
+                + R.drawable.ic_recipe_placeholder + "' ELSE image_uri END";
         String sql =
                 "SELECT -MIN(id) AS _id, '' AS title, '—  ' || category || '  —' AS label, " +
+                        "'' AS info, '' AS image, category AS header, " +
                         ordre + " AS ord, category AS cat, 0 AS kind, 0 AS tri " +
                         "FROM recipe WHERE " + where + " GROUP BY category " +
                         "UNION ALL " +
                         "SELECT id AS _id, title, " + labelRecette + " AS label, " +
+                        infoRecette + " AS info, " + image + " AS image, '' AS header, " +
                         ordre + " AS ord, category AS cat, 1 AS kind, " + tri + " AS tri " +
                         "FROM recipe WHERE " + where +
                         " ORDER BY ord, cat, kind, tri";
@@ -352,12 +367,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         return recettesParCategorie(
                 "title || '  •  ' || preparation_time || ' min  •  ' || author",
+                "preparation_time || ' min  •  ' || author",
                 where, args, tri);
     }
 
     // Espace administrateur : toutes les recettes, groupées par catégorie.
     public Cursor toutesLesRecettes() {
-        return recettesParCategorie("title || '  (' || author || ')'",
+        return recettesParCategorie("title || '  (' || author || ')'", "author",
                 "1 = 1", new ArrayList<String>(), "id");
     }
 

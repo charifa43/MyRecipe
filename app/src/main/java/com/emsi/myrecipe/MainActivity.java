@@ -9,19 +9,22 @@ package com.emsi.myrecipe;
 
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Menu;
+import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.SimpleCursorAdapter;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
@@ -36,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyRecipeCycle";
 
     private EditText edtSearch;
-    private Spinner spCategory;
+    private GridLayout gridCategories;
     private ListView listRecipes;
     private TextView txtEmpty;
 
@@ -44,7 +47,8 @@ public class MainActivity extends AppCompatActivity {
     private SimpleCursorAdapter adapter;
 
     private ArrayList<String> categoryNames = new ArrayList<>();
-    private ArrayAdapter<String> categoryAdapter;
+    // Catégorie sélectionnée ("" = toutes)
+    private String selectedCategory = "";
 
     // 0 = aucun tri, 1 = par titre, 2 = par temps
     private int sortMode = 0;
@@ -77,35 +81,60 @@ public class MainActivity extends AppCompatActivity {
         }
 
         edtSearch = findViewById(R.id.edtSearch);
-        Button btnSearch = findViewById(R.id.btnSearch);
-        Button btnSort = findViewById(R.id.btnSort);
         Button btnAdd = findViewById(R.id.btnAdd);
-        spCategory = findViewById(R.id.spCategory);
         listRecipes = findViewById(R.id.listRecipes);
-        txtEmpty = findViewById(R.id.txtEmpty);
 
-        // Le Cursor (colonnes _id, title, label) est fourni par refreshList()
-        adapter = new SimpleCursorAdapter(this, android.R.layout.simple_list_item_1,
-                null, new String[]{"label"}, new int[]{android.R.id.text1}, 0);
+        // En-tête de la liste : pastilles de catégories, bouton Trier, message "vide"
+        View header = getLayoutInflater().inflate(R.layout.header_recipes, listRecipes, false);
+        listRecipes.addHeaderView(header, null, false);
+        gridCategories = header.findViewById(R.id.gridCategories);
+        Button btnSort = header.findViewById(R.id.btnSort);
+        txtEmpty = header.findViewById(R.id.txtEmpty);
+
+        // Le Cursor (colonnes _id, title, info, image, header) est fourni par refreshList()
+        adapter = new SimpleCursorAdapter(this, R.layout.item_recipe, null,
+                new String[]{"title", "info", "image", "header"},
+                new int[]{R.id.txtTitle, R.id.txtInfo, R.id.imgRecipe, R.id.txtHeader}, 0);
+
+        // Ligne-titre de catégorie : on affiche le titre à la place de la carte
+        adapter.setViewBinder((view, cursor, columnIndex) -> {
+            if (view.getId() == R.id.txtHeader) {
+                String h = cursor.getString(columnIndex);
+                boolean isHeader = h != null && !h.isEmpty();
+                View row = (View) view.getParent();
+                ((TextView) view).setText(h);
+                view.setVisibility(isHeader ? View.VISIBLE : View.GONE);
+                row.findViewById(R.id.cardRecipe).setVisibility(isHeader ? View.GONE : View.VISIBLE);
+                return true;
+            }
+            return false;
+        });
         listRecipes.setAdapter(adapter);
 
-        categoryAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, categoryNames);
-        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spCategory.setAdapter(categoryAdapter);
         refreshCategories();
 
-        spCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        // Recherche en direct + touche "Rechercher" du clavier
+        edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 refreshList();
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {
+            public void afterTextChanged(Editable s) {
             }
         });
-
-        btnSearch.setOnClickListener(v -> refreshList());
+        edtSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                refreshList();
+                return true;
+            }
+            return false;
+        });
 
         btnSort.setOnClickListener(v -> {
             PopupMenu popup = new PopupMenu(this, btnSort);
@@ -133,7 +162,7 @@ public class MainActivity extends AppCompatActivity {
         btnAdd.setOnClickListener(v -> openAddRecipe());
 
         listRecipes.setOnItemClickListener((parent, view, position, id) -> {
-            if (id < 0) return; // ligne-titre d'une catégorie
+            if (id < 0) return; // en-tête de la liste ou ligne-titre d'une catégorie
             Cursor c = (Cursor) parent.getItemAtPosition(position);
             Intent intent = new Intent(MainActivity.this, RecipeDetailsActivity.class);
             intent.putExtra("recipe_id", (int) id);
@@ -163,32 +192,58 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    // Recharge les catégories et reconstruit les pastilles
     private void refreshCategories() {
-        String selected = "";
-        if (spCategory.getSelectedItem() != null) {
-            selected = spCategory.getSelectedItem().toString();
-        }
         categoryNames.clear();
-        categoryNames.add(getString(R.string.all_categories));
         categoryNames.addAll(databaseHelper.listeCategories());
-        categoryAdapter.notifyDataSetChanged();
-        int index = categoryNames.indexOf(selected);
-        if (index < 0) {
-            index = 0;
+        if (!selectedCategory.isEmpty() && !categoryNames.contains(selectedCategory)) {
+            selectedCategory = "";
         }
-        spCategory.setSelection(index);
+        buildCategoryChips();
+    }
+
+    private void buildCategoryChips() {
+        gridCategories.removeAllViews();
+        addChip(getString(R.string.chip_all), "");
+        for (String name : categoryNames) {
+            addChip(name, name);
+        }
+    }
+
+    private void addChip(String text, String value) {
+        float density = getResources().getDisplayMetrics().density;
+        int margin = (int) (5 * density);
+
+        TextView chip = new TextView(this);
+        chip.setText(text);
+        chip.setGravity(Gravity.CENTER);
+        chip.setTextColor(getColor(R.color.primary_dark));
+        chip.setTextSize(14);
+        chip.setTypeface(chip.getTypeface(), Typeface.BOLD);
+        chip.setBackgroundResource(R.drawable.bg_category_chip);
+        chip.setSelected(value.equals(selectedCategory));
+        chip.setSingleLine(true);
+
+        GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f));
+        lp.width = 0;
+        lp.height = (int) (44 * density);
+        lp.setMargins(margin, margin, margin, margin);
+        chip.setLayoutParams(lp);
+
+        chip.setOnClickListener(v -> {
+            selectedCategory = value;
+            buildCategoryChips();
+            refreshList();
+        });
+        gridCategories.addView(chip);
     }
 
     private void refreshList() {
-        String category = "";
-        int pos = spCategory.getSelectedItemPosition();
-        if (pos > 0 && pos < categoryNames.size()) {
-            category = categoryNames.get(pos);
-        }
-
         // Nouvelle requête SELECT -> nouveau Cursor -> changeCursor() (ferme l'ancien)
         Cursor cursor = databaseHelper.rechercherRecettes(edtSearch.getText().toString(),
-                category, RecipeData.currentUser, RecipeData.isAdmin(), sortMode);
+                selectedCategory, RecipeData.currentUser, RecipeData.isAdmin(), sortMode);
         adapter.changeCursor(cursor);
 
         if (adapter.getCount() == 0) {
