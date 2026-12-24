@@ -10,7 +10,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/primary_dark"
+    android:background="@color/background"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -98,7 +98,10 @@
                 android:layout_marginTop="8dp"
                 android:stretchColumns="1">
 
-                <TableRow android:gravity="center_vertical">
+                <TableRow
+                    android:gravity="center_vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
 
                     <TextView
                         style="@style/MyRecipe.Label"
@@ -112,7 +115,10 @@
                         android:layout_height="wrap_content" />
                 </TableRow>
 
-                <TableRow android:gravity="center_vertical">
+                <TableRow
+                    android:gravity="center_vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
 
                     <TextView
                         style="@style/MyRecipe.Label"
@@ -125,13 +131,15 @@
                         style="@style/MyRecipe.Input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:hint="@string/hint_time"
                         android:inputType="number"
                         android:maxLength="3" />
                 </TableRow>
 
-                <TableRow android:gravity="center_vertical">
+                <TableRow
+                    android:gravity="center_vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
 
                     <TextView
                         style="@style/MyRecipe.Label"
@@ -178,14 +186,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp">
 
                 <Button
                     android:id="@+id/btnDate"
                     style="@style/MyRecipe.ButtonOutline"
                     android:layout_width="170dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="48dp"
                     android:text="@string/btn_pick_date" />
 
                 <TextView
@@ -202,14 +211,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp">
 
                 <Button
                     android:id="@+id/btnHour"
                     style="@style/MyRecipe.ButtonOutline"
                     android:layout_width="170dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="48dp"
                     android:text="@string/btn_pick_hour" />
 
                 <TextView

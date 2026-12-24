@@ -31,6 +31,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.WindowCompat;
 
 import java.util.ArrayList;
 
@@ -65,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(true);
         Log.d(TAG, "MainActivity : onCreate()");
         databaseHelper = new DatabaseHelper(this);
 
@@ -92,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
         txtEmpty = header.findViewById(R.id.txtEmpty);
 
         // Le Cursor (colonnes _id, title, info, image, header) est fourni par refreshList()
-        adapter = new SimpleCursorAdapter(this, R.layout.item_recipe, null,
+        adapter = new SimpleCursorAdapter(this, R.layout.item_recipe_light, null,
                 new String[]{"title", "info", "image", "header"},
                 new int[]{R.id.txtTitle, R.id.txtInfo, R.id.imgRecipe, R.id.txtHeader}, 0);
 
